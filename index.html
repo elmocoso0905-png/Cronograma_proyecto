@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma - Detección y Mitigación de Vulnerabilidades con IA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #26354d;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --obj1: #38bdf8;
+      --obj2: #a78bfa;
+      --obj3: #34d399;
+      --obj4: #fbbf24;
+      --obj5: #f472b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 2rem 1.5rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--obj1);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    button.filter-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.filter-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    button.filter-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .gantt-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1180px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(51, 65, 85, 0.5);
+      padding: 0.65rem 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    th {
+      background: #162033;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th.task-col, td.task-col {
+      text-align: left;
+      min-width: 310px;
+      max-width: 340px;
+      padding-left: 1rem;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    th.task-col {
+      background: #162033;
+      z-index: 3;
+    }
+
+    th.week-col {
+      width: 26px;
+      font-size: 0.72rem;
+      padding: 0.4rem 0.15rem;
+    }
+
+    tr:hover td {
+      background-color: var(--surface-hover);
+    }
+
+    .obj-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      margin-bottom: 0.25rem;
+      color: #0f172a;
+    }
+
+    .task-title {
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+    }
+
+    .task-result {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    td.cell-active {
+      padding: 0.35rem 0.1rem;
+    }
+
+    .bar {
+      height: 18px;
+      border-radius: 4px;
+      width: 100%;
+      transition: transform 0.15s ease;
+    }
+
+    tr:hover .bar {
+      transform: scaleY(1.15);
+    }
+
+    .detail-panel {
+      margin-top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .detail-panel p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .detail-panel strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">CRONOGRAMA DE INVESTIGACIÓN • 32 SEMANAS (8 MESES)</span>
+      <h1>Integración de Modelos de Inteligencia Artificial para la Detección y Mitigación de Vulnerabilidades en Aplicaciones y Servicios Web</h1>
+      <p class="subtitle">Autor: Juan Sebastian Urrego Velandia • Fundación Universitaria Los Libertadores • Seminario de Investigación</p>
+    </header>
+
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Todas las fases (14)</button>
+        <button class="filter-btn" data-filter="OE1">OE 1: Datos y Entorno</button>
+        <button class="filter-btn" data-filter="OE2">OE 2: Preprocesamiento</button>
+        <button class="filter-btn" data-filter="OE3">OE 3: Modelos, RASP y CI/CD</button>
+        <button class="filter-btn" data-filter="OE4">OE 4: Evaluación y Contraste</button>
+        <button class="filter-btn" data-filter="CIERRE">Cierre y Divulgación</button>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background: var(--obj1);"></span>OE 1</div>
+        <div class="legend-item"><span class="dot" style="background: var(--obj2);"></span>OE 2</div>
+        <div class="legend-item"><span class="dot" style="background: var(--obj3);"></span>OE 3</div>
+        <div class="legend-item"><span class="dot" style="background: var(--obj4);"></span>OE 4</div>
+        <div class="legend-item"><span class="dot" style="background: var(--obj5);"></span>Cierre</div>
+      </div>
+    </div>
+
+    <div class="gantt-wrapper">
+      <table id="ganttTable">
+        <thead>
+          <tr id="headerRow">
+            <th class="task-col">Actividad / Resultado Esperado</th>
+          </tr>
+        </thead>
+        <tbody id="ganttBody"></tbody>
+      </table>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <p><strong>Detalle de actividad:</strong> Haz clic o pasa el cursor sobre cualquier fila del cronograma para inspeccionar su objetivo, periodo exacto y entregable asociado.</p>
+    </div>
+  </div>
+
+  <script>
+    const totalWeeks = 32;
+
+    const tasks = [
+      {
+        obj: "OE1",
+        objLabel: "Objetivo Específico 1",
+        color: "var(--obj1)",
+        name: "Revisión y extracción de repositorios (NSL-KDD y Cybersecurity Threat Detection Dataset)",
+        result: "Fuentes identificadas y trazas históricas descargadas",
+        start: 1,
+        end: 2
+      },
+      {
+        obj: "OE1",
+        objLabel: "Objetivo Específico 1",
+        color: "var(--obj1)",
+        name: "Despliegue de entorno web simulado (Node.js, Express y arquitectura tipo OWASP crAPI)",
+        result: "Entorno controlado de pruebas desplegado y operativo",
+        start: 3,
+        end: 4
+      },
+      {
+        obj: "OE1",
+        objLabel: "Objetivo Específico 1",
+        color: "var(--obj1)",
+        name: "Captura de tráfico legítimo y generación de ataques sintéticos (SQLi, XSS, DoS, BOLA)",
+        result: "Conjunto de datos consolidado con tráfico histórico y sintético",
+        start: 5,
+        end: 6
+      },
+      {
+        obj: "OE2",
+        objLabel: "Objetivo Específico 2",
+        color: "var(--obj2)",
+        name: "Depuración de registros duplicados e imputación estadística de variables faltantes",
+        result: "Dataset depurado y sin valores nulos o atípicos",
+        start: 7,
+        end: 8
+      },
+      {
+        obj: "OE2",
+        objLabel: "Objetivo Específico 2",
+        color: "var(--obj2)",
+        name: "Normalización numérica, codificación de protocolos HTTP/HTTPS y balanceo de clases",
+        result: "Variables estandarizadas y clases equilibradas",
+        start: 9,
+        end: 10
+      },
+      {
+        obj: "OE2",
+        objLabel: "Objetivo Específico 2",
+        color: "var(--obj2)",
+        name: "Ingeniería y selección de características (feature engineering) y etiquetado supervisado",
+        result: "Matriz de características discriminantes lista para entrenamiento",
+        start: 11,
+        end: 12
+      },
+      {
+        obj: "OE3",
+        objLabel: "Objetivo Específico 3",
+        color: "var(--obj3)",
+        name: "Partición estratificada y entrenamiento de modelos supervisados (LightGBM y Deep Learning)",
+        result: "Modelos base de clasificación entrenados en Python",
+        start: 13,
+        end: 15
+      },
+      {
+        obj: "OE3",
+        objLabel: "Objetivo Específico 3",
+        color: "var(--obj3)",
+        name: "Calibración y optimización de hiperparámetros para reducir falsos positivos",
+        result: "Modelos predictivos calibrados y optimizados",
+        start: 16,
+        end: 17
+      },
+      {
+        obj: "OE3",
+        objLabel: "Objetivo Específico 3",
+        color: "var(--obj3)",
+        name: "Integración del motor de inferencia en arquitectura RASP y respuestas automatizadas",
+        result: "Módulo RASP funcional con bloqueo y sugerencia de parches",
+        start: 18,
+        end: 20
+      },
+      {
+        obj: "OE3",
+        objLabel: "Objetivo Específico 3",
+        color: "var(--obj3)",
+        name: "Articulación del componente defensivo dentro de pipeline CI/CD",
+        result: "Pipeline DevSecOps automatizado y operativo",
+        start: 21,
+        end: 22
+      },
+      {
+        obj: "OE4",
+        objLabel: "Objetivo Específico 4",
+        color: "var(--obj4)",
+        name: "Ejecución de pruebas de intrusión controlada con payloads conocidos y ofuscados",
+        result: "Registros experimentales de detección y latencia obtenidos",
+        start: 23,
+        end: 25
+      },
+      {
+        obj: "OE4",
+        objLabel: "Objetivo Específico 4",
+        color: "var(--obj4)",
+        name: "Auditoría paralela con escáneres tradicionales (OWASP ZAP y Burp Suite)",
+        result: "Línea base comparativa de herramientas tradicionales",
+        start: 26,
+        end: 27
+      },
+      {
+        obj: "OE4",
+        objLabel: "Objetivo Específico 4",
+        color: "var(--obj4)",
+        name: "Cálculo de métricas (Precision, Recall, F1-Score, FPR) y contraste estadístico",
+        result: "Informe cuantitativo de validación y contraste experimental",
+        start: 28,
+        end: 29
+      },
+      {
+        obj: "CIERRE",
+        objLabel: "Cierre y Divulgación",
+        color: "var(--obj5)",
+        name: "Redacción de documento final, artículo científico y preparación de sustentación",
+        result: "Documento final aprobado, artículo sometido y presentación",
+        start: 30,
+        end: 32
+      }
+    ];
+
+    const headerRow = document.getElementById("headerRow");
+    for (let w = 1; w <= totalWeeks; w++) {
+      const th = document.createElement("th");
+      th.className = "week-col";
+      th.textContent = `S${w}`;
+      th.title = `Semana ${w}`;
+      headerRow.appendChild(th);
+    }
+
+    const ganttBody = document.getElementById("ganttBody");
+    const detailPanel = document.getElementById("detailPanel");
+
+    function renderTable(filter = "all") {
+      ganttBody.innerHTML = "";
+      const filtered = filter === "all" ? tasks : tasks.filter(t => t.obj === filter);
+
+      filtered.forEach(task => {
+        const tr = document.createElement("tr");
+
+        const tdTask = document.createElement("td");
+        tdTask.className = "task-col";
+        tdTask.innerHTML = `
+          <span class="obj-tag" style="background: ${task.color};">${task.objLabel}</span>
+          <span class="task-title">${task.name}</span>
+          <span class="task-result">Entregable: ${task.result}</span>
+        `;
+        tr.appendChild(tdTask);
+
+        for (let w = 1; w <= totalWeeks; w++) {
+          const td = document.createElement("td");
+          if (w >= task.start && w <= task.end) {
+            td.className = "cell-active";
+            const bar = document.createElement("div");
+            bar.className = "bar";
+            bar.style.background = task.color;
+            bar.title = `${task.name} (Semanas ${task.start} a ${task.end})`;
+            td.appendChild(bar);
+          }
+          tr.appendChild(td);
+        }
+
+        const updateDetail = () => {
+          detailPanel.innerHTML = `
+            <div>
+              <p><strong>${task.objLabel} — Periodo:</strong> Semanas ${task.start} a ${task.end} (${task.end - task.start + 1} semanas)</p>
+              <p><strong>Actividad:</strong> ${task.name}</p>
+            </div>
+            <div>
+              <p><strong>Resultado esperado:</strong> ${task.result}</p>
+            </div>
+          `;
+        };
+
+        tr.addEventListener("mouseenter", updateDetail);
+        tr.addEventListener("click", updateDetail);
+        ganttBody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable(btn.dataset.filter);
+      });
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
